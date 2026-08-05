@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}Lookup Payment – NexPay{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1 class="page-title">&#x1F50D; Lookup Payment by ID</h1>
+  <p class="page-subtitle">Find any payment using its unique Payment ID</p>
+</div>
+
+<div style="max-width:620px">
+  <!-- Search Form -->
+  <div class="card" style="margin-bottom:20px">
+    <form method="POST">
+      <div class="form-group" style="margin-bottom:12px">
+        <label class="form-label">Payment ID</label>
+        <input type="text" name="payment_id" class="form-control"
+               placeholder="e.g. 3fa85f64-5717-4562-b3fc-2c963f66afa6"
+               value="{{ request.form.get('payment_id', '') }}"
+               style="font-family:var(--mono);font-size:13px"
+               required/>
+        <div class="form-hint">Enter the full UUID of the payment to retrieve its details</div>
+      </div>
+      <button type="submit" class="btn btn-primary">&#x1F50D; Search</button>
+    </form>
+  </div>
+
+  <!-- Error -->
+  {% if error %}
+  <div class="alert alert-error">&#x26A0; {{ error }}</div>
+  {% endif %}
+
+  <!-- Result -->
+  {% if result %}
+  <div class="card card-glow">
+    <div class="section-header" style="margin-bottom:16px">
+      <div class="section-title">&#x2714; Payment Found</div>
+      <span class="badge badge-green">{{ result.status }}</span>
+    </div>
+
+    <div class="grid g2" style="margin-bottom:20px">
+      <div>
+        <div style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:4px">Amount</div>
+        <div class="amt-pos" style="font-size:28px">Rs.{{ "{:,.2f}".format(result.amount) }}</div>
+      </div>
+      <div>
+        <div style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:4px">Date</div>
+        <div style="font-size:16px;font-weight:600">{{ result.timestamp[:16].replace('T',' ') }}</div>
+      </div>
+    </div>
+
+    <div class="grid g2" style="margin-bottom:20px">
+      <div>
+        <div style="font-size:11px;color:var(--muted);margin-bottom:4px;text-transform:uppercase;letter-spacing:.08em">Sender ID</div>
+        <div class="mono" style="font-size:12px;word-break:break-all">{{ result.sender_id }}</div>
+      </div>
+      <div>
+        <div style="font-size:11px;color:var(--muted);margin-bottom:4px;text-transform:uppercase;letter-spacing:.08em">Receiver ID</div>
+        <div class="mono" style="font-size:12px;word-break:break-all">{{ result.receiver_id }}</div>
+      </div>
+    </div>
+
+    {% if result.description %}
+    <div style="margin-bottom:20px">
+      <div style="font-size:11px;color:var(--muted);margin-bottom:4px;text-transform:uppercase;letter-spacing:.08em">Description</div>
+      <div>{{ result.description }}</div>
+    </div>
+    {% endif %}
+
+    <div class="divider"></div>
+
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <div>
+        <div style="font-size:11px;color:var(--muted);margin-bottom:4px;text-transform:uppercase;letter-spacing:.08em">Payment ID</div>
+        <div class="mono" style="font-size:12px;word-break:break-all">{{ result.payment_id }}</div>
+      </div>
+      <button class="copy-btn" onclick="copyText('{{ result.payment_id }}')">&#x1F4CB; Copy ID</button>
+    </div>
+
+    <!-- Raw JSON -->
+    <div style="margin-top:20px">
+      <div style="font-size:11px;color:var(--muted);margin-bottom:8px;text-transform:uppercase;letter-spacing:.08em">Raw API Response</div>
+      <div class="json-box">{{ result | tojson(indent=2) }}</div>
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

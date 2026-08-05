@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% block title %}Dashboard – NexPay{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1 class="page-title">&#x1F4CA; Dashboard</h1>
+  <p class="page-subtitle">Live payment platform overview &nbsp;&#x2022;&nbsp; API: <strong>{{ api_status }}</strong> &nbsp;&#x2022;&nbsp; <span style="font-family:var(--mono);font-size:12px;color:var(--muted)">{{ api_url }}</span></p>
+</div>
+
+<!-- KPI Row -->
+<div class="grid g4" style="margin-bottom:24px">
+  <div class="card card-glow">
+    <div class="kpi-icon">&#x26A1;</div>
+    <div class="kpi-label">Total Payments</div>
+    <div class="kpi-value">{{ stats.get('total_payments', 0) }}</div>
+    <div class="kpi-sub">All time transactions</div>
+  </div>
+  <div class="card">
+    <div class="kpi-icon">&#x1F465;</div>
+    <div class="kpi-label">Accounts</div>
+    <div class="kpi-value">{{ stats.get('total_accounts', 0) }}</div>
+    <div class="kpi-sub">Registered users</div>
+  </div>
+  <div class="card">
+    <div class="kpi-icon">&#x1F4B0;</div>
+    <div class="kpi-label">Total Volume</div>
+    <div class="kpi-value" style="font-size:22px">Rs.{{ "{:,.0f}".format(stats.get('total_volume', 0)) }}</div>
+    <div class="kpi-sub">Money transferred</div>
+  </div>
+  <div class="card">
+    <div class="kpi-icon">&#x1F4C8;</div>
+    <div class="kpi-label">Avg Payment</div>
+    <div class="kpi-value" style="font-size:22px">Rs.{{ "{:,.0f}".format(stats.get('average_payment', 0)) }}</div>
+    <div class="kpi-sub">Per transaction</div>
+  </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="grid g2" style="margin-bottom:24px">
+  <a href="/payments/send" class="btn btn-primary" style="justify-content:center;padding:14px">&#x1F4E4; Send Payment</a>
+  <a href="/payments/lookup" class="btn btn-ghost" style="justify-content:center;padding:14px">&#x1F50D; Lookup Payment by ID</a>
+</div>
+
+<div class="grid g2">
+  <!-- Recent Payments -->
+  <div class="card">
+    <div class="section-header">
+      <div class="section-title">&#x1F552; Recent Transactions</div>
+      <a href="/payments" class="btn btn-ghost btn-sm">View All</a>
+    </div>
+    {% if recent_payments %}
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Amount</th><th>Sender</th><th>Status</th><th>Date</th></tr></thead>
+        <tbody>
+        {% for p in recent_payments %}
+        <tr>
+          <td class="amt-pos">Rs.{{ "{:,.2f}".format(p.amount) }}</td>
+          <td class="mono">{{ p.sender_id[:10] }}...</td>
+          <td><span class="badge badge-green">{{ p.status }}</span></td>
+          <td class="mono" style="color:var(--muted)">{{ p.timestamp[:10] }}</td>
+        </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty">
+      <div class="empty-icon">&#x1F4B8;</div>
+      <p>No transactions yet</p>
+      <a href="/payments/send" class="btn btn-primary btn-sm" style="margin-top:14px">Send First Payment</a>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- Accounts -->
+  <div class="card">
+    <div class="section-header">
+      <div class="section-title">&#x1F465; Accounts</div>
+      <a href="/accounts/create" class="btn btn-primary btn-sm">+ New</a>
+    </div>
+    {% if accounts %}
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Name</th><th>Balance</th><th>Status</th></tr></thead>
+        <tbody>
+        {% for a in accounts[:5] %}
+        <tr>
+          <td>
+            <a href="/accounts/{{ a.account_id }}" style="color:var(--text);font-weight:600;text-decoration:none">{{ a.name }}</a>
+            <div class="mono">{{ a.email }}</div>
+          </td>
+          <td class="amt-pos">Rs.{{ "{:,.2f}".format(a.balance) }}</td>
+          <td><span class="badge badge-green">{{ a.status }}</span></td>
+        </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty">
+      <div class="empty-icon">&#x1F464;</div>
+      <p>No accounts yet</p>
+      <a href="/accounts/create" class="btn btn-primary btn-sm" style="margin-top:14px">Create Account</a>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

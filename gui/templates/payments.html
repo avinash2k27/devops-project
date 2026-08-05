@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Transactions – NexPay{% endblock %}
+{% block content %}
+<div class="page-header" style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px">
+  <div>
+    <h1 class="page-title">&#x1F4CB; All Transactions</h1>
+    <p class="page-subtitle">Complete payment history</p>
+  </div>
+  <div style="display:flex;gap:10px">
+    <a href="/payments/lookup" class="btn btn-ghost btn-sm">&#x1F50D; Lookup</a>
+    <a href="/payments/send" class="btn btn-primary btn-sm">&#x1F4E4; Send</a>
+  </div>
+</div>
+{% if error %}<div class="alert alert-error">{{ error }}</div>{% endif %}
+<div class="card">
+  {% if payments %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Payment ID</th><th>From</th><th>To</th>
+          <th>Amount</th><th>Description</th><th>Status</th><th>Date</th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for p in payments %}
+      <tr>
+        <td>
+          <div class="mono">{{ p.payment_id[:14] }}...</div>
+          <button class="copy-btn" onclick="copyText('{{ p.payment_id }}')">&#x1F4CB; copy</button>
+        </td>
+        <td class="mono">{{ p.sender_id[:10] }}...</td>
+        <td class="mono">{{ p.receiver_id[:10] }}...</td>
+        <td class="amt-pos">Rs.{{ "{:,.2f}".format(p.amount) }}</td>
+        <td style="color:var(--muted)">{{ p.description or '&ndash;' }}</td>
+        <td><span class="badge badge-green">{{ p.status }}</span></td>
+        <td class="mono" style="color:var(--muted)">{{ p.timestamp[:16].replace('T',' ') }}</td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty">
+    <div class="empty-icon">&#x1F4B8;</div>
+    <p style="margin-bottom:14px">No payments yet.</p>
+    <a href="/payments/send" class="btn btn-primary">Send Payment</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

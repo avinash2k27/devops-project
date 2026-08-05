@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Nex-Pay Services</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;800&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400&family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box }
+:root {
+  --bg:        #1c2017;          /* deep olive green */
+  --sidebar:   #151911;          /* darker olive sidebar */
+  --card:      #23281d;          /* warm olive card */
+  --card2:     #2b3225;          /* input bg */
+  --border:    #4b4f3b;          /* muted olive gold border */
+  --accent:    #c49d68;          /* vintage gold/brass */
+  --brown:     #6e4a2b;          /* warm leather brown */
+  --brown-dark:#4d321c;          /* dark leather brown */
+  --cream:     #f4ece1;          /* vintage warm cream/white */
+  --muted:     #8a907b;          /* sage green / muted olive */
+  --radius:    6px;              /* sharp, vintage look */
+  --font-serif:'Playfair Display', serif;
+  --font-sans: 'DM Sans', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+}
+
+body {
+  font-family: var(--font-sans);
+  background: var(--bg);
+  color: var(--cream);
+  min-height: 100vh;
+  display: flex;
+}
+
+/* ─── SIDEBAR ─── */
+.sidebar {
+  width: 220px; flex-shrink: 0;
+  background: var(--sidebar);
+  border-right: 1px solid var(--border);
+  display: flex; flex-direction: column;
+  padding: 36px 20px 24px;
+}
+
+.brand {
+  display: flex; flex-direction: column; gap: 4px;
+  margin-bottom: 36px;
+  border-bottom: 2px double var(--border);
+  padding-bottom: 16px;
+}
+.brand-name {
+  font-family: var(--font-serif);
+  font-size: 20px; font-weight: 700;
+  color: var(--accent);
+  letter-spacing: 0.5px;
+}
+.brand-tag {
+  font-family: var(--font-sans);
+  font-size: 9px; color: var(--muted);
+  text-transform: uppercase; letter-spacing: .2em;
+}
+
+.sb-head {
+  font-family: var(--font-serif);
+  font-size: 11px; font-weight: 700;
+  color: var(--accent);
+  text-transform: uppercase; letter-spacing: .15em;
+  margin-bottom: 18px;
+}
+
+.sb-field { margin-bottom: 16px }
+.sb-label {
+  display: block; font-size: 11px;
+  color: var(--muted); margin-bottom: 6px;
+}
+.sb-input {
+  width: 100%; padding: 8px 10px;
+  background: var(--card2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--cream);
+  font-size: 11.5px; font-family: var(--font-mono);
+  transition: border-color .2s;
+}
+.sb-input:focus { outline: none; border-color: var(--accent) }
+
+.sb-save {
+  width: 100%; padding: 8px; margin-top: 6px;
+  background: var(--brown);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--cream);
+  font-size: 11px; font-weight: 700;
+  cursor: pointer; font-family: var(--font-sans);
+  transition: background .2s;
+}
+.sb-save:hover { background: var(--brown-dark) }
+
+.sb-status {
+  margin-top: auto;
+  display: flex; align-items: center; gap: 8px;
+  padding: 10px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  font-size: 11px; color: var(--muted);
+}
+.dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 6px var(--accent);
+  animation: blink 2.5s ease infinite;
+}
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:.3} }
+
+/* ─── MAIN ─── */
+.main { flex: 1; padding: 48px 64px; max-width: 760px }
+
+/* header strip */
+.page-header {
+  margin-bottom: 40px;
+  padding-bottom: 24px;
+  border-bottom: 2px double var(--border);
+}
+.page-title {
+  font-family: var(--font-serif);
+  font-size: 32px; font-weight: 700;
+  color: var(--cream);
+  letter-spacing: -0.5px;
+}
+.page-subtitle {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 14px; color: var(--muted); margin-top: 6px;
+}
+
+/* section label */
+.section-title {
+  font-family: var(--font-serif);
+  font-size: 16px; font-weight: 700;
+  color: var(--accent);
+  margin-bottom: 20px;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 6px;
+}
+
+/* card */
+.form-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 30px;
+  margin-bottom: 36px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+}
+
+/* form fields */
+.fg { margin-bottom: 18px }
+.fg label {
+  display: block;
+  font-size: 11px; font-weight: 700;
+  color: var(--muted);
+  text-transform: uppercase; letter-spacing: .12em;
+  margin-bottom: 8px;
+}
+.fg input, .fg select {
+  width: 100%;
+  padding: 10px 14px;
+  background: var(--card2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--cream);
+  font-size: 13.5px; font-family: var(--font-sans);
+  transition: all .2s;
+  appearance: none; -webkit-appearance: none;
+}
+.fg select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='7' viewBox='0 0 10 7'%3E%3Cpath fill='%23c49d68' d='M5 7L0 0h10z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  padding-right: 32px;
+}
+.fg input:focus, .fg select:focus {
+  outline: none;
+  border-color: var(--accent);
+  background: var(--card);
+}
+.fg input::placeholder { color: var(--muted) }
+.fg select option { background: var(--card2) }
+
+/* 2-col layout */
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px }
+
+/* amount stepper */
+.num-wrap { position: relative }
+.num-wrap input { padding-right: 66px }
+.steppers {
+  position: absolute; right: 6px; top: 50%;
+  transform: translateY(-50%); display: flex; gap: 4px;
+}
+.sbtn {
+  width: 24px; height: 24px; border-radius: var(--radius);
+  background: var(--card);
+  border: 1px solid var(--border);
+  color: var(--accent); font-size: 16px; line-height: 1;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: all .15s;
+}
+.sbtn:hover { background: var(--accent); color: var(--sidebar) }
+
+/* cvv eye */
+.pw-wrap { position: relative }
+.pw-wrap input { padding-right: 42px }
+.eye {
+  position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+  background: none; border: none;
+  color: var(--accent); cursor: pointer; font-size: 15px;
+}
+
+/* button */
+.btn-primary {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 12px 30px; border-radius: var(--radius);
+  background: var(--brown);
+  color: var(--cream);
+  border: 1px solid var(--accent); cursor: pointer;
+  font-family: var(--font-serif);
+  font-size: 13.5px; font-weight: 700;
+  letter-spacing: .05em;
+  transition: all .2s;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+  text-transform: uppercase;
+}
+.btn-primary:hover {
+  background: var(--accent);
+  color: var(--sidebar);
+  transform: translateY(-1px);
+}
+.btn-primary:active { transform: translateY(0) }
+
+/* toasts */
+.toast {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 10px 16px; border-radius: var(--radius);
+  font-size: 12.5px; font-weight: 600; margin-bottom: 16px;
+  font-family: var(--font-serif);
+}
+.tok { background: rgba(196,157,104,.1); border: 1px solid var(--accent); color: var(--accent) }
+.ter { background: rgba(239,68,68,.08); border: 1px solid var(--red); color: #fca5a5 }
+
+.result-box {
+  padding: 18px; border-radius: var(--radius);
+  background: rgba(0,0,0,.25);
+  border: 1px solid var(--border);
+  font-family: var(--font-mono); font-size: 12px;
+  line-height: 1.8; white-space: pre-wrap;
+  color: var(--cream);
+  overflow-x: auto; margin-bottom: 20px;
+}
+.result-ok  { border-color: var(--accent) }
+.result-err { border-color: var(--red) }
+
+@media(max-width:720px){.sidebar{display:none}.main{padding:30px 20px}}
+@media(max-width:480px){.row2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<!-- ══════════ SIDEBAR ══════════ -->
+<aside class="sidebar">
+  <div class="brand">
+    <div class="brand-name">Nex-Pay</div>
+    <div class="brand-tag">Services</div>
+  </div>
+
+  <div class="sb-head">Configuration</div>
+
+  <form method="POST">
+    <input type="hidden" name="action" value="save_config"/>
+    <div class="sb-field">
+      <span class="sb-label">Payment API URL</span>
+      <input class="sb-input" type="text" name="api_url" value="{{ api_url }}"/>
+    </div>
+    <div class="sb-field">
+      <span class="sb-label">API Key (if required)</span>
+      <input class="sb-input" type="text" name="api_key" value="{{ api_key }}" placeholder="optional"/>
+    </div>
+    <button type="submit" class="sb-save">Apply Configuration</button>
+  </form>
+
+  <div class="sb-status">
+    <div class="dot"></div>
+    <span>System Online</span>
+  </div>
+</aside>
+
+<!-- ══════════ MAIN ══════════ -->
+<main class="main">
+
+  <!-- Header -->
+  <div class="page-header">
+    <div>
+      <div class="page-title">Nex-Pay Services</div>
+      <div class="page-subtitle">A Secure Payment Gateway</div>
+    </div>
+  </div>
+
+  <!-- ── CREATE PAYMENT ── -->
+  <div class="section-title">Create New Payment</div>
+
+  {% if pay_result %}
+  <div class="toast tok">&#x2714; Payment submitted successfully!</div>
+  <div class="result-box result-ok">{{ pay_result | tojson(indent=2) }}</div>
+  {% endif %}
+  {% if pay_error %}
+  <div class="toast ter">&#x26A0; Error occurred</div>
+  <div class="result-box result-err">{{ pay_error | tojson(indent=2) }}</div>
+  {% endif %}
+
+  <div class="form-card">
+    <form method="POST">
+      <input type="hidden" name="action" value="create_payment"/>
+
+      <div class="fg">
+        <label>Amount</label>
+        <div class="num-wrap">
+          <input type="number" id="amt" name="amount" value="0.01" step="0.01" min="0.01"/>
+          <div class="steppers">
+            <button type="button" class="sbtn" onclick="adj(-1)">&#8722;</button>
+            <button type="button" class="sbtn" onclick="adj(1)">+</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="row2">
+        <div class="fg">
+          <label>Currency</label>
+          <select name="currency">
+            <option value="USD">USD</option>
+            <option value="INR">INR</option>
+            <option value="EUR">EUR</option>
+            <option value="GBP">GBP</option>
+          </select>
+        </div>
+        <div class="fg">
+          <label>Method</label>
+          <select name="method" id="method" onchange="toggleCard(this.value)">
+            <option value="credit_card">credit_card</option>
+            <option value="debit_card">debit_card</option>
+            <option value="bank_transfer">bank_transfer</option>
+            <option value="upi">upi</option>
+            <option value="wallet">wallet</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="cardFields">
+        <div class="fg">
+          <label>Card Number (if applicable)</label>
+          <input type="text" name="card_number" placeholder="" maxlength="19" oninput="fmtCard(this)"/>
+        </div>
+        <div class="row2">
+          <div class="fg">
+            <label>Expiry (MM/YY)</label>
+            <input type="text" name="expiry" placeholder="" maxlength="5"/>
+          </div>
+          <div class="fg">
+            <label>CVV</label>
+            <div class="pw-wrap">
+              <input type="password" id="cvv" name="cvv" placeholder="" maxlength="4"/>
+              <button type="button" class="eye" onclick="toggleCvv()">&#x1F441;</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <button type="submit" class="btn-primary">Submit Payment</button>
+    </form>
+  </div>
+
+  <!-- ── FETCH BY ID ── -->
+  <div class="section-title">Fetch Payment By ID</div>
+
+  {% if fetch_result %}
+  <div class="toast tok">&#x2714; Payment Record Found</div>
+  <div class="result-box result-ok">{{ fetch_result | tojson(indent=2) }}</div>
+  {% endif %}
+  {% if fetch_error %}
+  <div class="toast ter">&#x26A0; {{ fetch_error.get('error','Not found') }}</div>
+  {% endif %}
+
+  <div class="form-card">
+    <form method="POST">
+      <input type="hidden" name="action" value="fetch_payment"/>
+      <div class="fg">
+        <label>Payment ID</label>
+        <input type="text" name="payment_id"
+               value="{{ request.form.get('payment_id','') if fetch_error or fetch_result else '' }}"
+               placeholder="" style="font-family:var(--font-mono);font-size:12.5px"/>
+      </div>
+      <button type="submit" class="btn-primary">Get Payment</button>
+    </form>
+  </div>
+
+</main>
+
+<script>
+function adj(d){
+  const el=document.getElementById('amt');
+  let v=parseFloat(el.value)||0;
+  el.value=Math.max(0.01,(v+d).toFixed(2));
+}
+function toggleCard(val){
+  const show=['credit_card','debit_card'].includes(val);
+  document.getElementById('cardFields').style.display=show?'':'none';
+}
+function toggleCvv(){
+  const f=document.getElementById('cvv');
+  f.type=f.type==='password'?'text':'password';
+}
+function fmtCard(el){
+  let v=el.value.replace(/\D/g,'').substring(0,16);
+  el.value=v.replace(/(.{4})/g,'$1 ').trim();
+}
+</script>
+</body>
+</html>

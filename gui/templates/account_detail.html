@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}Account – NexPay{% endblock %}
+{% block content %}
+{% if error %}
+<div class="alert alert-error">{{ error }}</div>
+{% elif account %}
+<div class="page-header">
+  <h1 class="page-title">{{ account.name }}</h1>
+  <p class="page-subtitle">
+    {{ account.email }} &nbsp;&bull;&nbsp;
+    <span class="mono" style="font-size:12px">{{ account.account_id }}</span>
+    <button class="copy-btn" onclick="copyText('{{ account.account_id }}')">&#x1F4CB;</button>
+  </p>
+</div>
+
+<div class="grid g4" style="margin-bottom:24px">
+  <div class="card card-glow">
+    <div class="kpi-label">Balance</div>
+    <div class="kpi-value" style="font-size:24px">Rs.{{ "{:,.2f}".format(account.balance) }}</div>
+    <div class="kpi-sub">Available funds</div>
+  </div>
+  <div class="card">
+    <div class="kpi-label">Status</div>
+    <div style="margin-top:10px"><span class="badge badge-green" style="font-size:13px;padding:5px 14px">{{ account.status }}</span></div>
+  </div>
+  <div class="card">
+    <div class="kpi-label">Transactions</div>
+    <div class="kpi-value">{{ payments|length }}</div>
+    <div class="kpi-sub">Total in/out</div>
+  </div>
+  <div class="card">
+    <div class="kpi-label">Member Since</div>
+    <div style="font-size:16px;font-weight:700;margin-top:8px">{{ account.created_at[:10] }}</div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="section-header">
+    <div class="section-title">&#x1F4C3; Transaction History</div>
+    <a href="/payments/send" class="btn btn-primary btn-sm">&#x1F4E4; Send</a>
+  </div>
+  {% if payments %}
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Payment ID</th><th>Direction</th><th>Amount</th><th>Description</th><th>Status</th><th>Date</th></tr></thead>
+      <tbody>
+      {% for p in payments %}
+      <tr>
+        <td>
+          <div class="mono">{{ p.payment_id[:12] }}...</div>
+          <button class="copy-btn" onclick="copyText('{{ p.payment_id }}')">&#x1F4CB;</button>
+        </td>
+        <td>
+          {% if p.sender_id == account.account_id %}
+            <span class="badge badge-red">Sent</span>
+          {% else %}
+            <span class="badge badge-green">Received</span>
+          {% endif %}
+        </td>
+        <td>
+          {% if p.sender_id == account.account_id %}
+            <span class="amt-neg">-Rs.{{ "{:,.2f}".format(p.amount) }}</span>
+          {% else %}
+            <span class="amt-pos">+Rs.{{ "{:,.2f}".format(p.amount) }}</span>
+          {% endif %}
+        </td>
+        <td style="color:var(--muted)">{{ p.description or '&ndash;' }}</td>
+        <td><span class="badge badge-green">{{ p.status }}</span></td>
+        <td class="mono" style="color:var(--muted)">{{ p.timestamp[:16].replace('T',' ') }}</td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty"><div class="empty-icon">&#x1F4CB;</div><p>No transactions yet</p></div>
+  {% endif %}
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,75 @@
+version: "3.9"
+
+services:
+  mongodb:
+    image: mongo:7.0
+    container_name: payflow-mongodb
+    restart: unless-stopped
+    environment:
+      MONGO_INITDB_DATABASE: paymentdb
+    volumes:
+      - mongo_data:/data/db
+    networks:
+      - payflow-net
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+
+  payment-service:
+    build:
+      context: ./payment-service
+      dockerfile: Dockerfile
+    image: ${DOCKER_USERNAME:-local}/payment-service:${IMAGE_TAG:-latest}
+    container_name: payflow-payment-service
+    restart: unless-stopped
+    environment:
+      MONGO_URI: mongodb://mongodb:27017/
+      DB_NAME: paymentdb
+    ports:
+      - "5000:5000"
+    networks:
+      - payflow-net
+    depends_on:
+      mongodb:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:5000/health')"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+
+  gui:
+    build:
+      context: ./gui
+      dockerfile: Dockerfile
+    image: ${DOCKER_USERNAME:-local}/payflow-gui:${IMAGE_TAG:-latest}
+    container_name: payflow-gui
+    restart: unless-stopped
+    environment:
+      PAYMENT_API_URL: http://payment-service:5000
+      SECRET_KEY: ${SECRET_KEY:-change-me-in-production}
+    ports:
+      - "3500:3500"
+    networks:
+      - payflow-net
+    depends_on:
+      payment-service:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:3500/health')"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+
+networks:
+  payflow-net:
+    driver: bridge
+
+volumes:
+  mongo_data:
+    driver: local
